@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Herramienta CSV de clientes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #d7dee8;
+      --border-strong: #b7c3d3;
+      --text: #17202e;
+      --muted: #64748b;
+      --primary: #1769e0;
+      --primary-dark: #0f55bd;
+      --primary-soft: #e8f1ff;
+      --success: #0f8a5f;
+      --success-soft: #e8f7ef;
+      --warning: #a16000;
+      --warning-soft: #fff6df;
+      --danger: #b42318;
+      --danger-soft: #fff0ed;
+      --shadow: 0 20px 60px rgba(23, 32, 46, 0.08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, #edf4ff 0, rgba(237, 244, 255, 0) 280px),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .topbar {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .tool {
+      display: grid;
+      gap: 20px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .tool-header {
+      display: grid;
+      gap: 6px;
+      max-width: 880px;
+    }
+
+    .tool-header h2 {
+      font-size: 1.28rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .tool-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .drop {
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      min-height: 148px;
+      padding: 20px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .drop:hover,
+    .drop.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: inset 0 0 0 1px rgba(23, 105, 224, 0.12);
+    }
+
+    .drop input[type="file"] {
+      display: none;
+    }
+
+    .drop-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .drop-text {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .drop-name {
+      min-height: 22px;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: end;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 190px;
+    }
+
+    .field label,
+    .check {
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .field input[type="number"] {
+      width: 180px;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .field input[type="number"]:focus {
+      outline: 3px solid rgba(23, 105, 224, 0.18);
+      border-color: var(--primary);
+    }
+
+    .check {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      min-height: 42px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+
+    .check input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.08s ease, background 0.18s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+      transform: none;
+    }
+
+    .btn-primary {
+      color: #ffffff;
+      background: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #eef4fb;
+    }
+
+    .btn-mini {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.94rem;
+      background: var(--surface-soft);
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .message.info {
+      border-color: #b7d2fb;
+      color: #174ea6;
+      background: var(--primary-soft);
+    }
+
+    .message.success {
+      border-color: #a9dec4;
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .message.warning {
+      border-color: #f4d68d;
+      color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .message.error {
+      border-color: #ffc2ba;
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.32rem;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .result-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .result-row strong {
+      display: block;
+      word-break: break-word;
+    }
+
+    .result-row span {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .fine-print {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 22px, 1120px);
+        padding-top: 20px;
+      }
+
+      .tool {
+        padding: 16px;
+      }
+
+      .grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .controls {
+        display: grid;
+        align-items: stretch;
+      }
+
+      .field,
+      .field input[type="number"] {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .actions,
+      .actions .btn {
+        width: 100%;
+      }
+
+      .result-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <h1>Herramienta CSV de clientes</h1>
+      <p class="lead">
+        Divide archivos CSV por cantidad de filas y limpia un CSV base comparandolo contra varios CSV acumulados.
+        Todo ocurre en tu navegador.
+      </p>
+    </header>
+
+    <div class="tools">
+      <section class="tool" aria-labelledby="split-title">
+        <div class="tool-header">
+          <h2 id="split-title">Dividir CSV por filas</h2>
+          <p>Selecciona un CSV, define cuantas filas debe tener cada parte y descarga los archivos generados.</p>
+        </div>
+
+        <label class="drop" id="splitDrop">
+          <input id="splitFile" type="file" accept=".csv,text/csv" />
+          <span class="drop-title">Archivo CSV a dividir</span>
+          <span class="drop-text">Arrastra el archivo aqui o haz clic para elegirlo.</span>
+          <span class="drop-name" id="splitFileName">Ningun archivo seleccionado</span>
+        </label>
+
+        <div class="controls">
+          <div class="field">
+            <label for="rowsPerPart">Filas por archivo</label>
+            <input id="rowsPerPart" type="number" min="1" step="1" inputmode="numeric" value="1000" />
+          </div>
+          <label class="check">
+            <input id="repeatHeader" type="checkbox" checked />
+            Repetir la primera fila como encabezado en cada archivo
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="splitBtn" type="button">Dividir CSV</button>
+          <button class="btn btn-secondary" id="splitDownloadAllBtn" type="button" disabled>Descargar todos</button>
+          <button class="btn btn-secondary" id="splitClearBtn" type="button">Limpiar seccion</button>
+        </div>
+
+        <div class="message info show" id="splitMessage">Carga un archivo CSV para empezar.</div>
+
+        <div class="stats-grid" aria-live="polite">
+          <div class="stat">
+            <span>Filas detectadas</span>
+            <strong id="splitTotalRows">0</strong>
+          </div>
+          <div class="stat">
+            <span>Filas por parte</span>
+            <strong id="splitRowsStat">0</strong>
+          </div>
+          <div class="stat">
+            <span>Archivos generados</span>
+            <strong id="splitPartsStat">0</strong>
+          </div>
+          <div class="stat">
+            <span>Encabezado</span>
+            <strong id="splitHeaderStat">Si</strong>
+          </div>
+        </div>
+
+        <div class="result-list" id="splitResults" aria-label="Archivos divididos"></div>
+      </section>
+
+      <section class="tool" aria-labelledby="clean-title">
+        <div class="tool-header">
+          <h2 id="clean-title">Limpiar CSV base contra acumulados</h2>
+          <p>
+            Sube un CSV base y uno o mas CSV acumulados. Se eliminan del base los clientes que ya existan en el acumulado.
+          </p>
+        </div>
+
+        <div class="grid">
+          <label class="drop" id="baseDrop">
+            <input id="baseFile" type="file" accept=".csv,text/csv" />
+            <span class="drop-title">1. CSV base</span>
+            <span class="drop-text">Debe tener la primera columna con encabezado Cliente.</span>
+            <span class="drop-name" id="baseFileName">Ningun archivo base seleccionado</span>
+          </label>
+
+          <label class="drop" id="accumulatedDrop">
+            <input id="accumulatedFiles" type="file" accept=".csv,text/csv" multiple />
+            <span class="drop-title">2. CSV acumulados</span>
+            <span class="drop-text">Puedes seleccionar varios archivos. Se tratan como un solo acumulado.</span>
+            <span class="drop-name" id="accumulatedFileName">Ningun acumulado seleccionado</span>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="cleanBtn" type="button">Limpiar base</button>
+          <button class="btn btn-secondary" id="cleanDownloadBtn" type="button" disabled>Descargar CSV limpio</button>
+          <button class="btn btn-secondary" id="cleanClearBtn" type="button">Limpiar seccion</button>
+        </div>
+
+        <div class="message info show" id="cleanMessage">
+          Carga el archivo base y al menos un CSV acumulado.
+        </div>
+
+        <div class="stats-grid" aria-live="polite">
+          <div class="stat">
+            <span>Clientes base</span>
+            <strong id="baseCount">0</strong>
+          </div>
+          <div class="stat">
+            <span>Clientes acumulado</span>
+            <strong id="accumulatedCount">0</strong>
+          </div>
+          <div class="stat">
+            <span>Eliminados</span>
+            <strong id="removedCount">0</strong>
+          </div>
+          <div class="stat">
+            <span>Clientes finales</span>
+            <strong id="finalCount">0</strong>
+          </div>
+        </div>
+
+        <p class="fine-print" id="cleanDetails">
+          El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los clientes se tratan como texto.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function cleanCell(value) {
+        return String(value == null ? "" : value)
+          .replace(/^\uFEFF/, "")
+          .replace(/[\u200B-\u200D\u2060]/g, "")
+          .trim();
+      }
+
+      function isBlankRow(row) {
+        return !row || row.every(function (cell) {
+          return cleanCell(cell) === "";
+        });
+      }
+
+      function countDelimitersOutsideQuotes(line, delimiter) {
+        var count = 0;
+        var inQuotes = false;
+        for (var i = 0; i < line.length; i += 1) {
+          var ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              i += 1;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (!inQuotes && ch === delimiter) {
+            count += 1;
+          }
+        }
+        return count;
+      }
+
+      function detectDelimiter(text) {
+        var lines = String(text || "").split(/\r?\n/).filter(function (line) {
+          return line.trim() !== "";
+        }).slice(0, 10);
+        var candidates = [",", ";", "\t"];
+        var best = ",";
+        var bestCount = -1;
+        candidates.forEach(function (delimiter) {
+          var total = lines.reduce(function (sum, line) {
+            return sum + countDelimitersOutsideQuotes(line, delimiter);
+          }, 0);
+          if (total > bestCount) {
+            best = delimiter;
+            bestCount = total;
+          }
+        });
+        return best;
+      }
+
+      function parseCsvRows(text) {
+        var source = String(text == null ? "" : text).replace(/^\uFEFF/, "");
+        if (source.trim() === "") {
+          throw new Error("El archivo CSV esta vacio.");
+        }
+
+        var delimiter = detectDelimiter(source);
+        var rows = [];
+        var row = [];
+        var field = "";
+        var inQuotes = false;
+        var fieldStarted = false;
+
+        for (var i = 0; i < source.length; i += 1) {
+          var ch = source[i];
+
+          if (inQuotes) {
+            if (ch === '"') {
+              if (source[i + 1] === '"') {
+                field += '"';
+                i += 1;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+            continue;
+          }
+
+          if (ch === '"') {
+            if (!fieldStarted || field === "") {
+              inQuotes = true;
+              fieldStarted = true;
+            } else {
+              field += ch;
+            }
+            continue;
+          }
+
+          if (ch === delimiter) {
+            row.push(field);
+            field = "";
+            fieldStarted = false;
+            continue;
+          }
+
+          if (ch === "\r" || ch === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            fieldStarted = false;
+            if (ch === "\r" && source[i + 1] === "\n") {
+              i += 1;
+            }
+            continue;
+          }
+
+          field += ch;
+          fieldStarted = true;
+        }
+
+        if (inQuotes) {
+          throw new Error("El CSV tiene comillas sin cerrar.");
+        }
+
+        if (field !== "" || row.length > 0 || source.endsWith(delimiter)) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        rows = rows.filter(function (item) {
+          return !isBlankRow(item);
+        });
+
+        if (!rows.length) {
+          throw new Error("El archivo CSV esta vacio.");
+        }
+
+        return rows;
+      }
+
+      function csvEscape(value) {
+        var text = String(value == null ? "" : value);
+        var escaped = text.replace(/"/g, '""');
+        return /[",;\n\r\t]/.test(escaped) ? '"' + escaped + '"' : escaped;
+      }
+
+      function rowsToCsv(rows) {
+        return rows.map(function (row) {
+          return row.map(csvEscape).join(",");
+        }).join("\n");
+      }
+
+      function buildClientsCsv(clients) {
+        return rowsToCsv([["Cliente"]].concat(clients.map(function (client) {
+          return [client];
+        })));
+      }
+
+      function validateRowsPerPart(value) {
+        var number = Number(value);
+        if (!Number.isInteger(number) || number <= 0) {
+          throw new Error("Ingresa una cantidad de filas valida, mayor a cero.");
+        }
+        return number;
+      }
+
+      function splitCsvText(text, rowsPerPartValue, repeatHeader) {
+        var rowsPerPart = validateRowsPerPart(rowsPerPartValue);
+        var rows = parseCsvRows(text);
+        var header = repeatHeader ? rows[0] : null;
+        var dataRows = repeatHeader ? rows.slice(1) : rows.slice();
+
+        if (!dataRows.length) {
+          throw new Error("El CSV no tiene filas de datos para dividir.");
+        }
+
+        var chunks = [];
+        for (var index = 0; index < dataRows.length; index += rowsPerPart) {
+          var partRows = dataRows.slice(index, index + rowsPerPart);
+          chunks.push(repeatHeader ? [header].concat(partRows) : partRows);
+        }
+
+        return {
+          chunks: chunks,
+          rowsPerPart: rowsPerPart,
+          totalRows: dataRows.length,
+          headerRepeated: Boolean(repeatHeader)
+        };
+      }
+
+      function extractClientsFromCsvText(text, sourceLabel) {
+        var rows = parseCsvRows(text);
+        var firstHeader = cleanCell(rows[0] && rows[0][0]);
+        var label = sourceLabel || "el archivo";
+
+        if (firstHeader !== "Cliente") {
+          throw new Error("La primera columna de " + label + " debe llamarse exactamente Cliente.");
+        }
+
+        var seen = new Set();
+        var clients = [];
+        var rawClients = 0;
+        var duplicates = 0;
+        var emptyClients = 0;
+
+        rows.slice(1).forEach(function (row) {
+          var client = cleanCell(row && row[0]);
+          if (client === "") {
+            emptyClients += 1;
+            return;
+          }
+          rawClients += 1;
+          if (seen.has(client)) {
+            duplicates += 1;
+            return;
+          }
+          seen.add(client);
+          clients.push(client);
+        });
+
+        if (!clients.length) {
+          throw new Error(label + " no tiene clientes validos.");
+        }
+
+        return {
+          clients: clients,
+          rawClients: rawClients,
+          uniqueClients: clients.length,
+          duplicates: duplicates,
+          emptyClients: emptyClients
+        };
+      }
+
+      function cleanBaseAgainstAccumulated(baseText, accumulatedItems) {
+        var base = extractClientsFromCsvText(baseText, "el CSV base");
+        var accumulatedSet = new Set();
+        var accumulatedRawClients = 0;
+        var accumulatedDuplicates = 0;
+        var accumulatedEmptyClients = 0;
+
+        if (!accumulatedItems || !accumulatedItems.length) {
+          throw new Error("Carga al menos un CSV acumulado antes de limpiar.");
+        }
+
+        accumulatedItems.forEach(function (item, index) {
+          var label = item.label || ("el acumulado " + (index + 1));
+          var parsed = extractClientsFromCsvText(item.text, label);
+          accumulatedRawClients += parsed.rawClients;
+          accumulatedDuplicates += parsed.duplicates;
+          accumulatedEmptyClients += parsed.emptyClients;
+          parsed.clients.forEach(function (client) {
+            if (accumulatedSet.has(client)) {
+              accumulatedDuplicates += 1;
+            }
+            accumulatedSet.add(client);
+          });
+        });
+
+        var finalClients = [];
+        var removed = 0;
+        base.clients.forEach(function (client) {
+          if (accumulatedSet.has(client)) {
+            removed += 1;
+            return;
+          }
+          finalClients.push(client);
+        });
+
+        return {
+          baseRawClients: base.rawClients,
+          baseUniqueClients: base.uniqueClients,
+          baseDuplicates: base.duplicates,
+          baseEmptyClients: base.emptyClients,
+          accumulatedRawClients: accumulatedRawClients,
+          accumulatedUniqueClients: accumulatedSet.size,
+          accumulatedDuplicates: accumulatedDuplicates,
+          accumulatedEmptyClients: accumulatedEmptyClients,
+          removedClients: removed,
+          finalClients: finalClients,
+          finalCount: finalClients.length,
+          csv: buildClientsCsv(finalClients)
+        };
+      }
+
+      function hasCsvExtension(file) {
+        return Boolean(file && /\.csv$/i.test(file.name || ""));
+      }
+
+      function makeChunkName(originalName, index, total) {
+        var cleanName = String(originalName || "archivo.csv").replace(/\.[^.]+$/, "");
+        var width = String(total).length < 2 ? 2 : String(total).length;
+        var part = String(index + 1).padStart(width, "0");
+        return cleanName + "_parte_" + part + ".csv";
+      }
+
+      function downloadText(filename, mime, body) {
+        var blob = new Blob([body], { type: mime });
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(link.href);
+      }
+
+      function readFileText(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            resolve(String(reader.result || ""));
+          };
+          reader.onerror = function () {
+            reject(new Error("No se pudo leer el archivo " + file.name + "."));
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat("es-CO").format(value || 0);
+      }
+
+      var core = {
+        cleanCell: cleanCell,
+        parseCsvRows: parseCsvRows,
+        rowsToCsv: rowsToCsv,
+        buildClientsCsv: buildClientsCsv,
+        splitCsvText: splitCsvText,
+        extractClientsFromCsvText: extractClientsFromCsvText,
+        cleanBaseAgainstAccumulated: cleanBaseAgainstAccumulated
+      };
+
+      if (typeof window !== "undefined") {
+        window.CsvCustomerTool = core;
+      }
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      var splitFileInput = document.getElementById("splitFile");
+      var splitFileName = document.getElementById("splitFileName");
+      var splitDrop = document.getElementById("splitDrop");
+      var rowsPerPart = document.getElementById("rowsPerPart");
+      var repeatHeader = document.getElementById("repeatHeader");
+      var splitBtn = document.getElementById("splitBtn");
+      var splitDownloadAllBtn = document.getElementById("splitDownloadAllBtn");
+      var splitClearBtn = document.getElementById("splitClearBtn");
+      var splitMessage = document.getElementById("splitMessage");
+      var splitTotalRows = document.getElementById("splitTotalRows");
+      var splitRowsStat = document.getElementById("splitRowsStat");
+      var splitPartsStat = document.getElementById("splitPartsStat");
+      var splitHeaderStat = document.getElementById("splitHeaderStat");
+      var splitResults = document.getElementById("splitResults");
+
+      var baseFileInput = document.getElementById("baseFile");
+      var baseFileName = document.getElementById("baseFileName");
+      var baseDrop = document.getElementById("baseDrop");
+      var accumulatedFilesInput = document.getElementById("accumulatedFiles");
+      var accumulatedFileName = document.getElementById("accumulatedFileName");
+      var accumulatedDrop = document.getElementById("accumulatedDrop");
+      var cleanBtn = document.getElementById("cleanBtn");
+      var cleanDownloadBtn = document.getElementById("cleanDownloadBtn");
+      var cleanClearBtn = document.getElementById("cleanClearBtn");
+      var cleanMessage = document.getElementById("cleanMessage");
+      var cleanDetails = document.getElementById("cleanDetails");
+      var baseCount = document.getElementById("baseCount");
+      var accumulatedCount = document.getElementById("accumulatedCount");
+      var removedCount = document.getElementById("removedCount");
+      var finalCount = document.getElementById("finalCount");
+
+      var selectedSplitFile = null;
+      var selectedBaseFile = null;
+      var selectedAccumulatedFiles = [];
+      var splitChunks = [];
+      var cleanResult = null;
+
+      function setMessage(element, type, text) {
+        element.className = "message " + type + " show";
+        element.textContent = text;
+      }
+
+      function resetSplitResults() {
+        splitChunks = [];
+        splitDownloadAllBtn.disabled = true;
+        splitResults.innerHTML = "";
+        splitTotalRows.textContent = "0";
+        splitRowsStat.textContent = "0";
+        splitPartsStat.textContent = "0";
+        splitHeaderStat.textContent = repeatHeader.checked ? "Si" : "No";
+      }
+
+      function resetCleanResult() {
+        cleanResult = null;
+        cleanDownloadBtn.disabled = true;
+        baseCount.textContent = "0";
+        accumulatedCount.textContent = "0";
+        removedCount.textContent = "0";
+        finalCount.textContent = "0";
+        cleanDetails.textContent = "El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los clientes se tratan como texto.";
+      }
+
+      function describeFiles(files) {
+        if (!files.length) {
+          return "Ningun acumulado seleccionado";
+        }
+        if (files.length === 1) {
+          return files[0].name;
+        }
+        return files.length + " archivos seleccionados";
+      }
+
+      function renderSplitDownloads(sourceName) {
+        splitResults.innerHTML = "";
+        splitChunks.forEach(function (chunk, index) {
+          var row = document.createElement("div");
+          var info = document.createElement("div");
+          var title = document.createElement("strong");
+          var meta = document.createElement("span");
+          var button = document.createElement("button");
+          var filename = makeChunkName(sourceName, index, splitChunks.length);
+          var dataRows = repeatHeader.checked ? Math.max(0, chunk.length - 1) : chunk.length;
+
+          row.className = "result-row";
+          title.textContent = filename;
+          meta.textContent = formatNumber(dataRows) + " fila(s)";
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          button.type = "button";
+          button.className = "btn btn-secondary btn-mini";
+          button.textContent = "Descargar";
+          button.addEventListener("click", function () {
+            downloadText(filename, "text/csv;charset=utf-8", rowsToCsv(chunk));
+          });
+
+          row.appendChild(info);
+          row.appendChild(button);
+          splitResults.appendChild(row);
+        });
+      }
+
+      function handleCsvSelection(file, onValid, onInvalid) {
+        if (!file) {
+          return;
+        }
+        if (!hasCsvExtension(file)) {
+          onInvalid("El archivo " + file.name + " no es CSV. Usa archivos con extension .csv.");
+          return;
+        }
+        onValid(file);
+      }
+
+      function bindDrop(drop, input, onFiles) {
+        ["dragenter", "dragover"].forEach(function (eventName) {
+          drop.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            drop.classList.add("dragover");
+          });
+        });
+
+        ["dragleave", "drop"].forEach(function (eventName) {
+          drop.addEventListener(eventName, function (event) {
+            event.preventDefault();
+            drop.classList.remove("dragover");
+          });
+        });
+
+        drop.addEventListener("drop", function (event) {
+          var files = event.dataTransfer ? Array.from(event.dataTransfer.files || []) : [];
+          if (files.length) {
+            onFiles(files);
+            input.value = "";
+          }
+        });
+      }
+
+      splitFileInput.addEventListener("change", function () {
+        var file = splitFileInput.files && splitFileInput.files[0];
+        handleCsvSelection(file, function (validFile) {
+          selectedSplitFile = validFile;
+          splitFileName.textContent = validFile.name;
+          resetSplitResults();
+          setMessage(splitMessage, "success", "Archivo CSV cargado correctamente.");
+        }, function (message) {
+          selectedSplitFile = null;
+          splitFileName.textContent = "Ningun archivo seleccionado";
+          resetSplitResults();
+          setMessage(splitMessage, "error", message);
+        });
+        splitFileInput.value = "";
+      });
+
+      bindDrop(splitDrop, splitFileInput, function (files) {
+        handleCsvSelection(files[0], function (validFile) {
+          selectedSplitFile = validFile;
+          splitFileName.textContent = validFile.name;
+          resetSplitResults();
+          setMessage(splitMessage, "success", "Archivo CSV cargado correctamente.");
+        }, function (message) {
+          selectedSplitFile = null;
+          splitFileName.textContent = "Ningun archivo seleccionado";
+          resetSplitResults();
+          setMessage(splitMessage, "error", message);
+        });
+      });
+
+      repeatHeader.addEventListener("change", function () {
+        resetSplitResults();
+        setMessage(splitMessage, "info", selectedSplitFile ? "Vuelve a dividir el CSV para aplicar este cambio." : "Carga un archivo CSV para empezar.");
+      });
+
+      rowsPerPart.addEventListener("input", function () {
+        if (splitChunks.length) {
+          resetSplitResults();
+          setMessage(splitMessage, "info", "Vuelve a dividir el CSV para aplicar la nueva cantidad de filas.");
+        }
+      });
+
+      splitBtn.addEventListener("click", async function () {
+        if (!selectedSplitFile) {
+          setMessage(splitMessage, "error", "Selecciona un archivo CSV antes de dividir.");
+          return;
+        }
+
+        if (!hasCsvExtension(selectedSplitFile)) {
+          setMessage(splitMessage, "error", "El archivo seleccionado no es CSV.");
+          return;
+        }
+
+        try {
+          var text = await readFileText(selectedSplitFile);
+          var result = splitCsvText(text, rowsPerPart.value, repeatHeader.checked);
+          splitChunks = result.chunks;
+          splitTotalRows.textContent = formatNumber(result.totalRows);
+          splitRowsStat.textContent = formatNumber(result.rowsPerPart);
+          splitPartsStat.textContent = formatNumber(result.chunks.length);
+          splitHeaderStat.textContent = result.headerRepeated ? "Si" : "No";
+          splitDownloadAllBtn.disabled = result.chunks.length === 0;
+          renderSplitDownloads(selectedSplitFile.name);
+          setMessage(splitMessage, "success", "CSV dividido correctamente. Descarga cada parte o todos los archivos.");
+        } catch (error) {
+          resetSplitResults();
+          setMessage(splitMessage, "error", error.message || String(error));
+        }
+      });
+
+      splitDownloadAllBtn.addEventListener("click", function () {
+        if (!splitChunks.length || !selectedSplitFile) {
+          return;
+        }
+        splitChunks.forEach(function (chunk, index) {
+          var filename = makeChunkName(selectedSplitFile.name, index, splitChunks.length);
+          window.setTimeout(function () {
+            downloadText(filename, "text/csv;charset=utf-8", rowsToCsv(chunk));
+          }, index * 120);
+        });
+      });
+
+      splitClearBtn.addEventListener("click", function () {
+        selectedSplitFile = null;
+        splitFileName.textContent = "Ningun archivo seleccionado";
+        rowsPerPart.value = "1000";
+        repeatHeader.checked = true;
+        resetSplitResults();
+        setMessage(splitMessage, "info", "Carga un archivo CSV para empezar.");
+      });
+
+      baseFileInput.addEventListener("change", function () {
+        var file = baseFileInput.files && baseFileInput.files[0];
+        handleCsvSelection(file, function (validFile) {
+          selectedBaseFile = validFile;
+          baseFileName.textContent = validFile.name;
+          resetCleanResult();
+          setMessage(cleanMessage, "success", "Archivo base cargado correctamente.");
+        }, function (message) {
+          selectedBaseFile = null;
+          baseFileName.textContent = "Ningun archivo base seleccionado";
+          resetCleanResult();
+          setMessage(cleanMessage, "error", message);
+        });
+        baseFileInput.value = "";
+      });
+
+      accumulatedFilesInput.addEventListener("change", function () {
+        var files = accumulatedFilesInput.files ? Array.from(accumulatedFilesInput.files) : [];
+        var invalid = files.find(function (file) {
+          return !hasCsvExtension(file);
+        });
+        if (invalid) {
+          selectedAccumulatedFiles = [];
+          accumulatedFileName.textContent = "Ningun acumulado seleccionado";
+          resetCleanResult();
+          setMessage(cleanMessage, "error", "El archivo " + invalid.name + " no es CSV. Usa solo archivos .csv.");
+          accumulatedFilesInput.value = "";
+          return;
+        }
+        selectedAccumulatedFiles = files;
+        accumulatedFileName.textContent = describeFiles(files);
+        resetCleanResult();
+        setMessage(cleanMessage, "success", files.length ? "CSV acumulado cargado correctamente." : "Carga al menos un CSV acumulado.");
+        accumulatedFilesInput.value = "";
+      });
+
+      bindDrop(baseDrop, baseFileInput, function (files) {
+        handleCsvSelection(files[0], function (validFile) {
+          selectedBaseFile = validFile;
+          baseFileName.textContent = validFile.name;
+          resetCleanResult();
+          setMessage(cleanMessage, "success", "Archivo base cargado correctamente.");
+        }, function (message) {
+          selectedBaseFile = null;
+          baseFileName.textContent = "Ningun archivo base seleccionado";
+          resetCleanResult();
+          setMessage(cleanMessage, "error", message);
+        });
+      });
+
+      bindDrop(accumulatedDrop, accumulatedFilesInput, function (files) {
+        var invalid = files.find(function (file) {
+          return !hasCsvExtension(file);
+        });
+        if (invalid) {
+          selectedAccumulatedFiles = [];
+          accumulatedFileName.textContent = "Ningun acumulado seleccionado";
+          resetCleanResult();
+          setMessage(cleanMessage, "error", "El archivo " + invalid.name + " no es CSV. Usa solo archivos .csv.");
+          return;
+        }
+        selectedAccumulatedFiles = files;
+        accumulatedFileName.textContent = describeFiles(files);
+        resetCleanResult();
+        setMessage(cleanMessage, "success", files.length ? "CSV acumulado cargado correctamente." : "Carga al menos un CSV acumulado.");
+      });
+
+      cleanBtn.addEventListener("click", async function () {
+        if (!selectedBaseFile) {
+          setMessage(cleanMessage, "error", "Carga un archivo CSV base antes de limpiar.");
+          return;
+        }
+
+        if (!selectedAccumulatedFiles.length) {
+          setMessage(cleanMessage, "error", "Carga al menos un archivo CSV acumulado antes de limpiar.");
+          return;
+        }
+
+        try {
+          var baseText = await readFileText(selectedBaseFile);
+          var accumulatedTexts = [];
+          for (var i = 0; i < selectedAccumulatedFiles.length; i += 1) {
+            accumulatedTexts.push({
+              label: "el acumulado " + selectedAccumulatedFiles[i].name,
+              text: await readFileText(selectedAccumulatedFiles[i])
+            });
+          }
+
+          cleanResult = cleanBaseAgainstAccumulated(baseText, accumulatedTexts);
+          baseCount.textContent = formatNumber(cleanResult.baseUniqueClients);
+          accumulatedCount.textContent = formatNumber(cleanResult.accumulatedUniqueClients);
+          removedCount.textContent = formatNumber(cleanResult.removedClients);
+          finalCount.textContent = formatNumber(cleanResult.finalCount);
+          cleanDownloadBtn.disabled = false;
+
+          cleanDetails.textContent =
+            "Base: " + formatNumber(cleanResult.baseRawClients) + " cliente(s) leidos, " +
+            formatNumber(cleanResult.baseDuplicates) + " duplicado(s) omitidos. Acumulado: " +
+            formatNumber(cleanResult.accumulatedRawClients) + " cliente(s) leidos, " +
+            formatNumber(cleanResult.accumulatedDuplicates) + " duplicado(s) omitidos. " +
+            "El CSV final mantiene el encabezado Cliente.";
+
+          if (cleanResult.finalCount === 0) {
+            setMessage(cleanMessage, "warning", "La limpieza fue valida, pero el resultado quedo vacio. Puedes descargar un CSV solo con el encabezado Cliente.");
+          } else {
+            setMessage(cleanMessage, "success", "Limpieza completada. El CSV limpio ya esta listo para descargar.");
+          }
+        } catch (error) {
+          resetCleanResult();
+          setMessage(cleanMessage, "error", error.message || String(error));
+        }
+      });
+
+      cleanDownloadBtn.addEventListener("click", function () {
+        if (!cleanResult) {
+          return;
+        }
+        downloadText("clientes_limpios.csv", "text/csv;charset=utf-8", cleanResult.csv);
+      });
+
+      cleanClearBtn.addEventListener("click", function () {
+        selectedBaseFile = null;
+        selectedAccumulatedFiles = [];
+        baseFileName.textContent = "Ningun archivo base seleccionado";
+        accumulatedFileName.textContent = "Ningun acumulado seleccionado";
+        resetCleanResult();
+        setMessage(cleanMessage, "info", "Carga el archivo base y al menos un CSV acumulado.");
+      });
+
+      resetSplitResults();
+      resetCleanResult();
+    })();
+  </script>
+</body>
+</html>
