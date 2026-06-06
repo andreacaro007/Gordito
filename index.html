@@ -478,7 +478,7 @@
           <label class="drop" id="baseDrop">
             <input id="baseFile" type="file" accept=".csv,text/csv" />
             <span class="drop-title">1. CSV base</span>
-            <span class="drop-text">Debe tener la primera columna con encabezado Cliente o Clientes.</span>
+            <span class="drop-text">Debe tener la primera columna con encabezado Cliente, Clientes o ClientCode.</span>
             <span class="drop-name" id="baseFileName">Ningun archivo base seleccionado</span>
           </label>
 
@@ -520,7 +520,7 @@
         </div>
 
         <p class="fine-print" id="cleanDetails">
-          El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente o Clientes.
+          El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente, Clientes o ClientCode.
         </p>
       </section>
     </div>
@@ -683,7 +683,7 @@
 
       function isClientHeader(value) {
         var header = cleanCell(value).toLowerCase();
-        return header === "cliente" || header === "clientes";
+        return header === "cliente" || header === "clientes" || header === "clientcode";
       }
 
       function validateRowsPerPart(value) {
@@ -724,7 +724,7 @@
         var label = sourceLabel || "el archivo";
 
         if (!isClientHeader(firstHeader)) {
-          throw new Error("La primera columna de " + label + " debe llamarse Cliente o Clientes.");
+          throw new Error("La primera columna de " + label + " debe llamarse Cliente, Clientes o ClientCode.");
         }
 
         var seen = new Set();
@@ -928,7 +928,7 @@
         accumulatedCount.textContent = "0";
         removedCount.textContent = "0";
         finalCount.textContent = "0";
-        cleanDetails.textContent = "El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente o Clientes.";
+        cleanDetails.textContent = "El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente, Clientes o ClientCode.";
       }
 
       function describeFiles(files) {

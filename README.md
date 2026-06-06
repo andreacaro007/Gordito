@@ -29,7 +29,7 @@ No usa backend, dependencias externas ni proceso de build.
 4. Revisa los conteos de clientes detectados, eliminados y finales.
 5. Descarga `clientes_limpios.csv`.
 
-Para la limpieza, cada archivo debe tener en la primera columna el encabezado `Cliente` o `Clientes`.
+Para la limpieza, cada archivo debe tener en la primera columna el encabezado `Cliente`, `Clientes` o `ClientCode`.
 Los clientes se tratan siempre como texto: no se convierten a numero, se recortan espacios y se conservan ceros iniciales.
 El CSV generado conserva siempre el encabezado `Cliente`.
 
