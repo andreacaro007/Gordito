@@ -478,7 +478,7 @@
           <label class="drop" id="baseDrop">
             <input id="baseFile" type="file" accept=".csv,text/csv" />
             <span class="drop-title">1. CSV base</span>
-            <span class="drop-text">Debe tener la primera columna con encabezado Cliente.</span>
+            <span class="drop-text">Debe tener la primera columna con encabezado Cliente o Clientes.</span>
             <span class="drop-name" id="baseFileName">Ningun archivo base seleccionado</span>
           </label>
 
@@ -520,7 +520,7 @@
         </div>
 
         <p class="fine-print" id="cleanDetails">
-          El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los clientes se tratan como texto.
+          El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente o Clientes.
         </p>
       </section>
     </div>
@@ -681,6 +681,11 @@
         })));
       }
 
+      function isClientHeader(value) {
+        var header = cleanCell(value).toLowerCase();
+        return header === "cliente" || header === "clientes";
+      }
+
       function validateRowsPerPart(value) {
         var number = Number(value);
         if (!Number.isInteger(number) || number <= 0) {
@@ -718,8 +723,8 @@
         var firstHeader = cleanCell(rows[0] && rows[0][0]);
         var label = sourceLabel || "el archivo";
 
-        if (firstHeader !== "Cliente") {
-          throw new Error("La primera columna de " + label + " debe llamarse exactamente Cliente.");
+        if (!isClientHeader(firstHeader)) {
+          throw new Error("La primera columna de " + label + " debe llamarse Cliente o Clientes.");
         }
 
         var seen = new Set();
@@ -923,7 +928,7 @@
         accumulatedCount.textContent = "0";
         removedCount.textContent = "0";
         finalCount.textContent = "0";
-        cleanDetails.textContent = "El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los clientes se tratan como texto.";
+        cleanDetails.textContent = "El resultado siempre se genera como CSV de una columna con encabezado Cliente. Los archivos de entrada pueden usar Cliente o Clientes.";
       }
 
       function describeFiles(files) {
